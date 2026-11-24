@@ -1,7 +1,5 @@
 <?php
 session_start();
-$flash = $_SESSION['flash'] ?? '';
-unset($_SESSION['flash']);
 $loggedInUser = $_SESSION['user'] ?? null;
 ?>
 <!DOCTYPE html>
@@ -29,7 +27,7 @@ $loggedInUser = $_SESSION['user'] ?? null;
         <a href="#panduan">Panduan</a>
         <a href="#kontak">Kontak</a>
         <?php if ($loggedInUser): ?>
-          <span class="nav-login">Halo, <?= htmlspecialchars($loggedInUser['nama'], ENT_QUOTES, 'UTF-8') ?></span>
+          <span class="nav-login">Halo, <?= htmlspecialchars($loggedInUser, ENT_QUOTES, 'UTF-8') ?></span>
           <a class="nav-register" href="auth/logout.php">Keluar</a>
         <?php else: ?>
           <a class="nav-login" href="auth/login.php">Login</a>
@@ -38,8 +36,6 @@ $loggedInUser = $_SESSION['user'] ?? null;
       </nav>
     </div>
   </header>
-  <?php if ($flash !== ''): ?><p role="status" style="max-width:1100px;margin:16px auto;padding:12px 20px;border-radius:10px;background:#e8f6ed;color:#176b37"><?= htmlspecialchars($flash, ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
-
   <main>
     <section class="hero" id="beranda">
       <div class="hero-copy">

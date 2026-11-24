@@ -1,4 +1,27 @@
-<?php ob_start(); ?>
+<?php
+session_start();
+include("../config/database.php");
+
+$pesan = "";
+
+if (isset($_POST['login'])) {
+    $email = mysqli_real_escape_string($db, $_POST['email']);
+    $password = $_POST['password'];
+
+    $sql = "SELECT * FROM users WHERE email='$email'";
+    $query = mysqli_query($db, $sql);
+    $user = mysqli_fetch_assoc($query);
+
+    if ($user && password_verify($password, $user['password'])) {
+        $_SESSION['user'] = $user['nama'];
+        $_SESSION['role'] = $user['role'];
+        header('Location: ../index.php');
+        exit;
+    } else {
+        $pesan = "Email atau password salah.";
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="id"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -29,40 +52,13 @@
   <section class="form-panel"><div class="form-card">
     <div class="form-brand-mark">SN</div><p class="form-eyebrow">PORTAL PESERTA DIDIK</p>
     <h2>Login Siswa</h2><p class="form-intro">Silakan masuk menggunakan email dan password yang telah didaftarkan.</p>
-    <?php
-    session_start();
-    require_once __DIR__ . '/../config/database.php';
-    $flash = $_SESSION['flash'] ?? '';
-    unset($_SESSION['flash']);
-    $error = '';
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        $email = trim($_POST['email'] ?? '');
-        $password = $_POST['password'] ?? '';
-        $statement = $pdo->prepare('SELECT id_user, nama, email, password, role FROM users WHERE email = :email LIMIT 1');
-        $statement->execute(['email' => $email]);
-        $user = $statement->fetch();
-        if ($user && password_verify($password, $user['password'])) {
-            session_regenerate_id(true);
-            $_SESSION['user'] = [
-                'id_user' => (int) $user['id_user'],
-                'nama' => $user['nama'],
-                'email' => $user['email'],
-                'role' => $user['role'],
-            ];
-            $_SESSION['flash'] = 'Login berhasil. Selamat datang, ' . $user['nama'] . '!';
-            header('Location: ../index.php');
-            exit;
-        }
-        $error = 'Email atau password tidak sesuai.';
-    }
-    ?>
-    <?php if ($flash !== ''): ?><p class="form-intro" role="status"><?= htmlspecialchars($flash, ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
-    <?php if ($error !== ''): ?><p class="form-intro" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
+    <?php if (isset($_GET['status']) && $_GET['status'] == 'sukses'): ?><p class="form-intro">Registrasi berhasil. Silakan login.</p><?php endif; ?>
+    <?php if ($pesan != ""): ?><p class="form-intro"><?php echo $pesan; ?></p><?php endif; ?>
     <form action="login.php" method="post">
       <label for="email">Email</label><input id="email" name="email" type="email" placeholder="nama@email.com" autocomplete="username" required>
       <label for="password">Password</label><input id="password" name="password" type="password" placeholder="Masukkan password" autocomplete="current-password" required>
       <div class="form-options"><label class="remember"><input type="checkbox" name="remember"><span>Ingat saya</span></label><a href="#" class="text-link" onclick="return false;">Lupa password?</a></div>
-      <button class="submit-button" type="submit">Masuk ke Akun <span>→</span></button>
+      <button class="submit-button" type="submit" name="login">Masuk ke Akun <span>→</span></button>
     </form>
     <div class="form-divider"><span>Belum memiliki akun?</span></div>
     <a class="outline-button" href="register.php">Registrasi Siswa</a>

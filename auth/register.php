@@ -1,4 +1,41 @@
-<?php ob_start(); ?>
+<?php
+include("../config/database.php");
+
+$pesan = "";
+
+if (isset($_POST['daftar'])) {
+    $nama = mysqli_real_escape_string($db, $_POST['fullname']);
+    $email = mysqli_real_escape_string($db, $_POST['email']);
+    $phone = mysqli_real_escape_string($db, $_POST['phone']);
+    $nisn = mysqli_real_escape_string($db, $_POST['nisn']);
+    $jenis_kelamin = mysqli_real_escape_string($db, $_POST['jenis_kelamin']);
+    $password = $_POST['password'];
+    $konfirmasi_password = $_POST['confirm_password'];
+
+    if ($password != $konfirmasi_password) {
+        $pesan = "Konfirmasi password tidak sama.";
+    } else {
+        $password_hash = password_hash($password, PASSWORD_DEFAULT);
+        $sql_user = "INSERT INTO users (nama, email, password) VALUES ('$nama', '$email', '$password_hash')";
+
+        if (mysqli_query($db, $sql_user)) {
+            $id_user = mysqli_insert_id($db);
+            $sql_siswa = "INSERT INTO siswa (id_user, nisn, nama_lengkap, jenis_kelamin, no_hp)
+                          VALUES ('$id_user', '$nisn', '$nama', '$jenis_kelamin', '$phone')";
+
+            if (mysqli_query($db, $sql_siswa)) {
+                header('Location: login.php?status=sukses');
+                exit;
+            } else {
+                mysqli_query($db, "DELETE FROM users WHERE id_user='$id_user'");
+                $pesan = "Registrasi gagal. Email atau NISN mungkin sudah terdaftar.";
+            }
+        } else {
+            $pesan = "Registrasi gagal. Email mungkin sudah digunakan.";
+        }
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="id"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -25,58 +62,8 @@
   <section class="form-panel"><div class="form-card register-card">
     <div class="form-brand-mark">SN</div><p class="form-eyebrow">PORTAL PESERTA DIDIK</p>
     <h2>Registrasi Siswa</h2><p class="form-intro">Isi data berikut untuk membuat akun PPDB Online.</p>
-    <?php
-    require_once __DIR__ . '/../config/database.php';
-    $error = '';
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        $nama = trim($_POST['fullname'] ?? '');
-        $email = trim($_POST['email'] ?? '');
-        $phone = trim($_POST['phone'] ?? '');
-        $nisn = trim($_POST['nisn'] ?? '');
-        $gender = $_POST['jenis_kelamin'] ?? '';
-        $password = $_POST['password'] ?? '';
-        $confirmPassword = $_POST['confirm_password'] ?? '';
-
-        if ($nama === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || !preg_match('/^[0-9]{10}$/', $nisn)
-            || !in_array($gender, ['L', 'P'], true) || !preg_match('/^[0-9+() -]{9,18}$/', $phone)
-            || strlen($password) < 8 || $password !== $confirmPassword) {
-            $error = 'Periksa kembali data. Password minimal 8 karakter dan harus sama dengan konfirmasi.';
-        } else {
-            try {
-                $pdo->beginTransaction();
-                $insertUser = $pdo->prepare('INSERT INTO users (nama, email, password) VALUES (:nama, :email, :password)');
-                $insertUser->execute([
-                    'nama' => $nama,
-                    'email' => $email,
-                    'password' => password_hash($password, PASSWORD_DEFAULT),
-                ]);
-                $userId = (int) $pdo->lastInsertId();
-                $insertStudent = $pdo->prepare('INSERT INTO siswa (id_user, nisn, nama_lengkap, jenis_kelamin, no_hp) VALUES (:id_user, :nisn, :nama, :gender, :phone)');
-                $insertStudent->execute([
-                    'id_user' => $userId,
-                    'nisn' => $nisn,
-                    'nama' => $nama,
-                    'gender' => $gender,
-                    'phone' => $phone,
-                ]);
-                $pdo->commit();
-                session_start();
-                $_SESSION['flash'] = 'Registrasi berhasil. Silakan login menggunakan akun Anda.';
-                header('Location: login.php');
-                exit;
-            } catch (PDOException $exception) {
-                if ($pdo->inTransaction()) $pdo->rollBack();
-                if ($exception->getCode() === '23000') {
-                    $error = 'Email atau NISN sudah terdaftar.';
-                } else {
-                    error_log('Registrasi gagal: ' . $exception->getMessage());
-                    $error = 'Registrasi belum berhasil. Silakan coba kembali.';
-                }
-            }
-        }
-    }
-    ?>
-    <?php if ($error !== ''): ?><p class="form-intro" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
+    <?php if (isset($_GET['status']) && $_GET['status'] == 'sukses'): ?><p class="form-intro">Registrasi berhasil. Silakan login.</p><?php endif; ?>
+    <?php if ($pesan != ""): ?><p class="form-intro"><?php echo $pesan; ?></p><?php endif; ?>
     <form action="register.php" method="post">
       <div class="field-grid">
         <div class="field full"><label for="fullname">Nama Lengkap</label><input id="fullname" name="fullname" type="text" placeholder="Masukkan nama sesuai identitas" autocomplete="name" required></div>
@@ -88,7 +75,7 @@
         <div class="field"><label for="confirm-password">Konfirmasi Password</label><input id="confirm-password" name="confirm_password" type="password" placeholder="Ulangi password" minlength="8" autocomplete="new-password" required></div>
       </div>
       <label class="terms"><input type="checkbox" required><span>Saya menyatakan data yang diisi benar dan bersedia mengikuti ketentuan PPDB SMK Nusantara.</span></label>
-      <button class="submit-button" type="submit">Buat Akun <span>→</span></button>
+      <button class="submit-button" type="submit" name="daftar">Buat Akun <span>→</span></button>
     </form>
     <div class="form-divider"><span>Sudah memiliki akun?</span></div>
     <a class="outline-button" href="login.php">Login Siswa</a>

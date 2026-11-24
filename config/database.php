@@ -1,22 +1,13 @@
 <?php
-declare(strict_types=1);
+$server = "localhost";
+$user = "root";
+$password = "";
+$nama_database = "db_ppdb_smk";
+$port = 3306;
 
-// Sesuaikan nilai ini dengan konfigurasi MySQL lokal Anda.
-$host = 'localhost';
-$database = 'db_ppdb_smk';
-$username = 'root';
-$password = '';
+$db = mysqli_connect($server, $user, $password, $nama_database, $port);
 
-$dsn = "mysql:host={$host};dbname={$database};charset=utf8mb4";
-
-try {
-    $pdo = new PDO($dsn, $username, $password, [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        PDO::ATTR_EMULATE_PREPARES => false,
-    ]);
-} catch (PDOException $exception) {
-    error_log('Koneksi database gagal: ' . $exception->getMessage());
-    http_response_code(500);
-    exit('Koneksi database gagal. Periksa konfigurasi di config/database.php.');
+if (!$db) {
+    die("Gagal terhubung dengan database: " . mysqli_connect_error());
 }
+?>
