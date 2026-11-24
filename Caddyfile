@@ -1,0 +1,5 @@
+localhost {
+    root * "C:\Users\hamiz\OneDrive\Documents\hami\ITS\Akademik\Semester 3\Pemrograman Web\Tugas\PPDB"
+    php_fastcgi 127.0.0.1:9000
+    file_server
+}
