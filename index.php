@@ -28,6 +28,7 @@ $loggedInUser = $_SESSION['user'] ?? null;
         <a href="#kontak">Kontak</a>
         <?php if ($loggedInUser): ?>
           <span class="nav-login">Halo, <?= htmlspecialchars($loggedInUser, ENT_QUOTES, 'UTF-8') ?></span>
+          <?php if (($_SESSION['role'] ?? '') === 'siswa'): ?><a class="nav-login" href="siswa/dashboard.php">Dashboard</a><?php endif; ?>
           <a class="nav-register" href="auth/logout.php">Keluar</a>
         <?php else: ?>
           <a class="nav-login" href="auth/login.php">Login</a>

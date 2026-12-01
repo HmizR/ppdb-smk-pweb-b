@@ -13,7 +13,9 @@ if (isset($_POST['login'])) {
     $user = mysqli_fetch_assoc($query);
 
     if ($user && password_verify($password, $user['password'])) {
+        $_SESSION['id_user'] = $user['id_user'];
         $_SESSION['user'] = $user['nama'];
+        $_SESSION['email'] = $user['email'];
         $_SESSION['role'] = $user['role'];
         header('Location: ../index.php');
         exit;
