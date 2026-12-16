@@ -1,5 +1,12 @@
 Caddyfile
 .env
+/includes/fpdf/doc/
+/includes/fpdf/tutorial/
+/includes/fpdf/makefont/
+/includes/fpdf/changelog.htm
+/includes/fpdf/FAQ.htm
+/includes/fpdf/fpdf.css
+/includes/fpdf/install.txt
 storage/dokumen/*
 !storage/dokumen/.htaccess
 !storage/dokumen/.gitkeep
