@@ -1,4 +1,5 @@
 Caddyfile
+.env
 storage/dokumen/*
 !storage/dokumen/.htaccess
 !storage/dokumen/.gitkeep
