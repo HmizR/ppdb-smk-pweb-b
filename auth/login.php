@@ -12,12 +12,17 @@ if (isset($_POST['login'])) {
     $query = mysqli_query($db, $sql);
     $user = mysqli_fetch_assoc($query);
 
-    if ($user && password_verify($password, $user['password'])) {
+    if ($user && password_verify($password, $user['password']) && (!isset($user['status_user']) || $user['status_user'] == 'aktif')) {
+        session_regenerate_id(true);
         $_SESSION['id_user'] = $user['id_user'];
         $_SESSION['user'] = $user['nama'];
         $_SESSION['email'] = $user['email'];
         $_SESSION['role'] = $user['role'];
-        header('Location: ../index.php');
+        if ($user['role'] == 'siswa') {
+            header('Location: ../siswa/dashboard.php');
+        } else {
+            header('Location: ../admin/dashboard.php');
+        }
         exit;
     } else {
         $pesan = "Email atau password salah.";
